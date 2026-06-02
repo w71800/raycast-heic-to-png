@@ -25,14 +25,14 @@ export default function Command() {
     if (heicFiles.length === 0) {
       await showToast({
         style: Toast.Style.Failure,
-        title: "沒有可轉換的 HEIC 圖片",
-        message: "請選擇 .heic 或 .heif 檔案",
+        title: "No HEIC Images to Convert",
+        message: "Select .heic or .heif files",
       });
       return;
     }
 
     const outputDir = getDownloadsDirectory();
-    const toast = await showToast({ style: Toast.Style.Animated, title: "轉換中…" });
+    const toast = await showToast({ style: Toast.Style.Animated, title: "Converting…" });
 
     const converted: string[] = [];
     const failed: string[] = [];
@@ -48,16 +48,16 @@ export default function Command() {
 
     if (converted.length === 0) {
       toast.style = Toast.Style.Failure;
-      toast.title = "轉換失敗";
-      toast.message = failed.length > 0 ? failed.join("、") : undefined;
+      toast.title = "Conversion Failed";
+      toast.message = failed.length > 0 ? failed.join(", ") : undefined;
       return;
     }
 
     toast.style = Toast.Style.Success;
-    toast.title = `已轉換 ${converted.length} 張圖片`;
-    toast.message = skipped > 0 ? `略過 ${skipped} 個非 HEIC 檔案` : `已儲存至下載項目`;
+    toast.title = `Converted ${converted.length} Image${converted.length === 1 ? "" : "s"}`;
+    toast.message = skipped > 0 ? `Skipped ${skipped} non-HEIC file${skipped === 1 ? "" : "s"}` : "Saved to Downloads";
 
-    await showHUD(`已轉換 ${converted.length} 張 PNG`);
+    await showHUD(`Converted ${converted.length} PNG${converted.length === 1 ? "" : "s"}`);
     await open(outputDir);
   }
 
@@ -66,19 +66,19 @@ export default function Command() {
       isLoading={isLoading}
       actions={
         <ActionPanel>
-          <Action.SubmitForm title="轉換為 PNG" onSubmit={handleSubmit} />
+          <Action.SubmitForm title="Convert to PNG" onSubmit={handleSubmit} />
         </ActionPanel>
       }
     >
       <Form.FilePicker
         id="files"
-        title="HEIC 圖片"
+        title="HEIC Images"
         value={files}
         onChange={setFiles}
         allowMultipleSelection
         canChooseDirectories={false}
       />
-      <Form.Description text="可先在 Finder 選取檔案再開啟此指令，或使用檔案選擇器加入圖片。轉換後的 PNG 會儲存至「下載項目」。" />
+      <Form.Description text="Select files in Finder before running this command, or use the file picker below. Converted PNG files are saved to Downloads." />
     </Form>
   );
 }
