@@ -1,13 +1,36 @@
-import { Action, ActionPanel, Form, getSelectedFinderItems, open, showHUD, showToast, Toast } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  Form,
+  getPreferenceValues,
+  getSelectedFinderItems,
+  open,
+  openExtensionPreferences,
+  showHUD,
+  showToast,
+  Toast,
+} from "@raycast/api";
 import path from "path";
 import { useEffect, useState } from "react";
-import { convertHeicToPng, getDownloadsDirectory, isHeicFile } from "./convert-heic";
+import { convertHeic, getDownloadsDirectory, isHeicFile, type OutputFormat } from "./convert-image";
 
 type FormValues = {
   files: string[];
 };
 
+type Preferences = {
+  outputFormat: OutputFormat;
+  jpegQuality: string;
+};
+
+function getFormatLabel(format: OutputFormat): string {
+  return format === "jpeg" ? "JPEG" : "PNG";
+}
+
 export default function Command() {
+  const { outputFormat, jpegQuality } = getPreferenceValues<Preferences>();
+  const formatLabel = getFormatLabel(outputFormat);
+
   const [files, setFiles] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -33,13 +56,17 @@ export default function Command() {
 
     const outputDir = getDownloadsDirectory();
     const toast = await showToast({ style: Toast.Style.Animated, title: "Converting…" });
+    const quality = Number.parseInt(jpegQuality, 10);
 
     const converted: string[] = [];
     const failed: string[] = [];
 
     for (const filePath of heicFiles) {
       try {
-        const outputPath = await convertHeicToPng(filePath, outputDir);
+        const outputPath = await convertHeic(filePath, outputDir, {
+          format: outputFormat,
+          jpegQuality: quality,
+        });
         converted.push(outputPath);
       } catch {
         failed.push(path.basename(filePath));
@@ -55,18 +82,27 @@ export default function Command() {
 
     toast.style = Toast.Style.Success;
     toast.title = `Converted ${converted.length} Image${converted.length === 1 ? "" : "s"}`;
-    toast.message = skipped > 0 ? `Skipped ${skipped} non-HEIC file${skipped === 1 ? "" : "s"}` : "Saved to Downloads";
+    toast.message =
+      skipped > 0
+        ? `Skipped ${skipped} non-HEIC file${skipped === 1 ? "" : "s"}`
+        : `Saved to Downloads as ${formatLabel}`;
 
-    await showHUD(`Converted ${converted.length} PNG${converted.length === 1 ? "" : "s"}`);
+    await showHUD(`Converted ${converted.length} ${formatLabel}${converted.length === 1 ? "" : "s"}`);
     await open(outputDir);
   }
+
+  const preferencesHint =
+    outputFormat === "jpeg"
+      ? `Output: JPEG at ${jpegQuality}% quality (change in extension preferences).`
+      : "Output: PNG (lossless, larger files). Change format in extension preferences.";
 
   return (
     <Form
       isLoading={isLoading}
       actions={
         <ActionPanel>
-          <Action.SubmitForm title="Convert to PNG" onSubmit={handleSubmit} />
+          <Action.SubmitForm title={`Convert to ${formatLabel}`} onSubmit={handleSubmit} />
+          <Action title="Configure Output Format" onAction={openExtensionPreferences} />
         </ActionPanel>
       }
     >
@@ -78,7 +114,9 @@ export default function Command() {
         allowMultipleSelection
         canChooseDirectories={false}
       />
-      <Form.Description text="Select files in Finder before running this command, or use the file picker below. Converted PNG files are saved to Downloads." />
+      <Form.Description
+        text={`Select files in Finder before running this command, or use the file picker below. Converted files are saved to Downloads. ${preferencesHint}`}
+      />
     </Form>
   );
 }

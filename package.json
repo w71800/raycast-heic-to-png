@@ -1,19 +1,47 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
-  "name": "heic-to-png",
-  "title": "HEIC to PNG",
-  "description": "Convert HEIC images to PNG",
+  "name": "heic-converter",
+  "title": "HEIC Converter",
+  "description": "Convert HEIC images to JPEG or PNG with adjustable quality",
   "icon": "extension-icon.png",
   "author": "w71800",
-  "platforms": [
-    "macOS"
-  ],
+  "categories": ["Design Tools", "Productivity"],
+  "platforms": ["macOS"],
   "license": "MIT",
+  "preferences": [
+    {
+      "name": "outputFormat",
+      "type": "dropdown",
+      "required": false,
+      "title": "Output Format",
+      "description": "JPEG keeps file sizes small. PNG is lossless but much larger.",
+      "default": "jpeg",
+      "data": [
+        { "title": "JPEG", "value": "jpeg" },
+        { "title": "PNG", "value": "png" }
+      ]
+    },
+    {
+      "name": "jpegQuality",
+      "type": "dropdown",
+      "required": false,
+      "title": "JPEG Quality",
+      "description": "Higher values look sharper but create larger files. Only applies when output format is JPEG.",
+      "default": "90",
+      "data": [
+        { "title": "95 — Best", "value": "95" },
+        { "title": "90 — High (Recommended)", "value": "90" },
+        { "title": "85 — Balanced", "value": "85" },
+        { "title": "80 — Smaller", "value": "80" },
+        { "title": "75 — Smallest", "value": "75" }
+      ]
+    }
+  ],
   "commands": [
     {
       "name": "transform",
-      "title": "Convert HEIC to PNG",
-      "description": "Batch convert HEIC images to PNG and save to Downloads",
+      "title": "Convert HEIC Images",
+      "description": "Batch convert HEIC images and save to Downloads",
       "mode": "view"
     }
   ],
